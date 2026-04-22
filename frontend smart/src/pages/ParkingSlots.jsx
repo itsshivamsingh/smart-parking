@@ -17,12 +17,19 @@ const ParkingSlots = () => {
       return;
     }
     fetchSlots();
+    
+    // Auto-refresh every 5 seconds
+    const intervalId = setInterval(() => {
+      fetchSlots(false); // Pass false to avoid showing loading spinner on every tick
+    }, 5000);
+    
+    return () => clearInterval(intervalId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userStr, navigate]);
 
-  const fetchSlots = async () => {
+  const fetchSlots = async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const data = await getSlots();
       // Map 'empty' to 'available' to match CSS
       const mappedData = data.map(s => ({
@@ -48,8 +55,8 @@ const ParkingSlots = () => {
       await bookSlot(slot._id, start.toISOString(), end.toISOString());
       setSuccessMsg(`Successfully booked slot ${slot.slot_id}!`);
       
-      // Update local state to reflect booking
-      setSlots(slots.map(s => s._id === slot._id ? { ...s, status: 'occupied' } : s));
+      // Instantly refresh slots after booking
+      await fetchSlots(false);
       
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err) {

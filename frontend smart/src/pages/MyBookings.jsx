@@ -17,12 +17,19 @@ const MyBookings = () => {
       return;
     }
     fetchMyBookings();
+
+    // Auto-refresh every 5 seconds
+    const intervalId = setInterval(() => {
+      fetchMyBookings(false); // Pass false to avoid showing loading spinner on every tick
+    }, 5000);
+
+    return () => clearInterval(intervalId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userStr, navigate]);
 
-  const fetchMyBookings = async () => {
+  const fetchMyBookings = async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const data = await getMyBookings();
       setBookings(data);
     } catch (err) {
@@ -39,8 +46,8 @@ const MyBookings = () => {
       await cancelBooking(bookingId);
       
       setSuccessMsg(`Booking canceled successfully.`);
-      // Remove from UI
-      setBookings(bookings.filter(b => b._id !== bookingId));
+      // Instantly refresh bookings after cancellation
+      await fetchMyBookings(false);
       
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err) {
