@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:5001/api';
+const BASE_URL = 'https://smart-parking-jusd.onrender.com/api';
 
 const getAuthHeaders = () => {
     const userStr = localStorage.getItem('user');
